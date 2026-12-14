@@ -1,0 +1,27 @@
+[Unit]
+Description=DevOps Gunicorn Flask Application Service
+After=network.target
+
+[Service]
+Type=notify
+User={{ flask_user }}
+Group={{ flask_group }}
+WorkingDirectory={{ flask_app_dir }}
+EnvironmentFile={{ flask_app_dir }}/.env
+ExecStart={{ flask_app_dir }}/venv/bin/gunicorn \
+    --workers {{ gunicorn_workers | default(3) }} \
+    --bind 0.0.0.0:{{ flask_app_port }} \
+    --timeout 60 \
+    --access-logfile /var/log/flaskapp/access.log \
+    --error-logfile /var/log/flaskapp/error.log \
+    app:app
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+TimeoutStopSec=10
+PrivateTmp=true
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+

@@ -1,0 +1,93 @@
+---
+# =============================================================================
+# Ansible Playbook: Nginx Web Server & Static Website Deployment
+# =============================================================================
+# Connects to the Application Server, installs Nginx, starts the service,
+# deploys the website files, and verifies HTTP 200 availability.
+# =============================================================================
+
+- name: Deploy Nginx Web Application on AWS EC2
+  hosts: app_servers
+  become: true
+  gather_facts: true
+
+  tasks:
+    # Task 1: Wait for any cloud-init or background apt locks to finish
+    - name: Wait for background apt locks to release
+      ansible.builtin.raw: |
+        while fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1 || fuser /var/lib/apt/lists/lock >/dev/null 2>&1; do
+          sleep 2
+        done
+      changed_when: false
+
+    # Task 2: Update apt package manager cache
+    - name: Update apt package cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    # Task 3: Install Nginx package
+    - name: Install Nginx web server
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+
+    # Task 4: Ensure Nginx is running and enabled at boot
+    - name: Ensure Nginx service is started and enabled
+      ansible.builtin.systemd:
+        name: nginx
+        state: started
+        enabled: true
+
+    # Task 5: Remove default welcome page
+    - name: Remove default Nginx welcome page
+      ansible.builtin.file:
+        path: /var/www/html/index.nginx-debian.html
+        state: absent
+
+    # Task 6: Deploy custom website files (HTML and CSS)
+    - name: Deploy static website files to Nginx webroot
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../website/{{ item }}"
+        dest: "/var/www/html/{{ item }}"
+        owner: www-data
+        group: www-data
+        mode: '0644'
+      loop:
+        - index.html
+        - style.css
+      notify: Restart Nginx
+
+    # Task 7: Flush handlers so Nginx reloads new files immediately
+    - name: Apply any pending service restarts
+      ansible.builtin.meta: flush_handlers
+
+    # Task 8: Verify website responds with HTTP 200 OK
+    - name: Verify website is serving HTTP 200 OK locally
+      ansible.builtin.uri:
+        url: "http://127.0.0.1/"
+        status_code: 200
+      register: web_test
+      retries: 3
+      delay: 2
+      until: web_test.status == 200
+
+    # Task 9: Display deployment summary
+    - name: Display deployment success message
+      ansible.builtin.debug:
+        msg:
+          - "=========================================================="
+          - "DEPLOYMENT SUCCESSFUL!"
+          - "Host: {{ inventory_hostname }} ({{ ansible_host }})"
+          - "Nginx Status: Active (Running)"
+          - "HTTP Status Code: {{ web_test.status }}"
+          - "Website is publicly accessible at: http://{{ ansible_host }}"
+          - "=========================================================="
+
+  handlers:
+    # Handler: Triggered only when website files change
+    - name: Restart Nginx
+      ansible.builtin.systemd:
+        name: nginx
+        state: restarted
+

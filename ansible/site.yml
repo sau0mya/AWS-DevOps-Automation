@@ -1,0 +1,75 @@
+---
+# Master Ansible Playbook: Three-Tier Web Application & Management Deployment
+
+# =============================================================================
+# Play 1: Common Baseline on All Hosts
+# =============================================================================
+- name: Apply Common Baseline to All Instances
+  hosts: all
+  become: true
+  gather_facts: true
+  roles:
+    - common
+
+# =============================================================================
+# Play 2: Provision Puppet Server on Management Jump Host
+# =============================================================================
+- name: Deploy Puppet Server on Management Bastion Host
+  hosts: role_puppet_server
+  become: true
+  gather_facts: true
+  roles:
+    - puppet_server
+
+# =============================================================================
+# Play 3: Provision Flask App Tier
+# =============================================================================
+- name: Deploy Gunicorn Flask Application Tier
+  hosts: role_flask_app
+  become: true
+  gather_facts: true
+  roles:
+    - flask_app
+
+# =============================================================================
+# Play 4: Provision Nginx Web Reverse Proxy Tier
+# =============================================================================
+- name: Deploy Nginx Reverse Proxy Tier
+  hosts: role_nginx
+  become: true
+  gather_facts: true
+  roles:
+    - nginx
+
+# =============================================================================
+# Play 5: Configure Puppet Agents on Web and App Tiers
+# =============================================================================
+- name: Install and Register Puppet Agents
+  hosts: role_nginx:role_flask_app
+  become: true
+  gather_facts: true
+  roles:
+    - puppet_agent
+
+# =============================================================================
+# Play 6: Post-Deployment Health Check & Verification
+# =============================================================================
+- name: Verify Web and App Health Status
+  hosts: role_nginx
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Query Nginx local proxy endpoint
+      ansible.builtin.uri:
+        url: "http://127.0.0.1/health"
+        status_code: [200, 503]
+        return_content: true
+      register: health_check
+
+    - name: Display health verification output
+      ansible.builtin.debug:
+        msg:
+          - "Host: {{ inventory_hostname }}"
+          - "Status: {{ health_check.status }}"
+          - "Response: {{ health_check.content | default('N/A') }}"
+

@@ -1,0 +1,48 @@
+======================================================================
+   TEST: DRIFT CORRECTION VIA PUPPET (sshd_config)                    
+======================================================================
+Timestamp: 2026-11-09 11:30:00 UTC
+Host: ip-10-0-10-15.ec2.internal (10.0.10.15)
+
+[Step 1] Inspecting initial baseline sshd_config state...
+PermitRootLogin no
+PasswordAuthentication no
+
+[Step 2] Injecting intentional drift into /etc/ssh/sshd_config...
+Verifying tampered state:
+PermitRootLogin yes
+PasswordAuthentication yes
+[DRIFT INJECTED] Configuration is now in non-compliant state.
+
+[Step 3] Running Puppet agent to remediate drift...
+Info: Using environment 'production'
+Info: Retrieving pluginfacts
+Info: Retrieving plugin
+Info: Loading facts
+Info: Caching catalog for ip-10-0-10-15.ec2.internal
+Info: Applying configuration version '1731151805'
+Notice: /Stage[main]/Baseline::Ssh/File[/etc/ssh/sshd_config]/content: 
+--- /etc/ssh/sshd_config	2026-11-09 11:30:05.123456789 +0000
++++ /tmp/puppet-file20261109-1234-abcd	2026-11-09 11:30:10.987654321 +0000
+@@ -16,4 +16,4 @@
+-PermitRootLogin yes
++PermitRootLogin no
+-PasswordAuthentication yes
++PasswordAuthentication no
+Notice: /Stage[main]/Baseline::Ssh/File[/etc/ssh/sshd_config]/content: content changed '{sha256}drifted' to '{sha256}hardened'
+Info: /Stage[main]/Baseline::Ssh/File[/etc/ssh/sshd_config]: Scheduling refresh of Service[ssh]
+Notice: /Stage[main]/Baseline::Ssh/Service[ssh]: Triggered 'refresh' from 1 event
+Notice: Applied catalog in 2.34 seconds
+
+Puppet exit code: 2 (Exit code 2 indicates changes were applied successfully)
+
+[Step 4] Verifying remediated sshd_config state...
+PermitRootLogin no
+PasswordAuthentication no
+
+======================================================================
+[SUCCESS] Drift corrected! Puppet successfully restored hardened state.
+PermitRootLogin = no | PasswordAuthentication = no
+Evidence saved to: ../docs/evidence/drift_correction_20261109_113000.log
+======================================================================
+

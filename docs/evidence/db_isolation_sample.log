@@ -1,0 +1,41 @@
+======================================================================
+   TEST: DATABASE SECURITY GROUP NETWORK ISOLATION                     
+======================================================================
+Target RDS Endpoint: devops-aws-dev-mysql.c1234567890.us-east-1.rds.amazonaws.com:3306
+
+--- TEST RUN 1: From App Tier (sg_app) ---
+Timestamp: 2026-11-09 11:45:00 UTC
+Test Runner Host: ip-10-0-10-25.ec2.internal (10.0.10.25)
+Detected Node Tier Role: app
+Probing MySQL TCP connectivity to devops-aws-dev-mysql...:3306 (timeout: 3s)...
+Result: TCP Connection SUCCESS
+
+======================================================================
+[PASS] Authorized connectivity confirmed!                             
+App Tier is successfully permitted to reach RDS MySQL port 3306.     
+======================================================================
+
+--- TEST RUN 2: From Web Tier (sg_web) ---
+Timestamp: 2026-11-09 11:46:00 UTC
+Test Runner Host: ip-10-0-10-15.ec2.internal (10.0.10.15)
+Detected Node Tier Role: web
+Probing MySQL TCP connectivity to devops-aws-dev-mysql...:3306 (timeout: 3s)...
+Result: TCP Connection BLOCKED
+
+======================================================================
+[PASS] Strict DB network isolation confirmed!                          
+Non-App tier (web) was BLOCKED from accessing RDS port 3306.       
+======================================================================
+
+--- TEST RUN 3: From Management Jump Host (sg_mgmt) ---
+Timestamp: 2026-11-09 11:47:00 UTC
+Test Runner Host: ip-10-0-1-50.ec2.internal (54.210.10.20 / 10.0.1.50)
+Detected Node Tier Role: mgmt
+Probing MySQL TCP connectivity to devops-aws-dev-mysql...:3306 (timeout: 3s)...
+Result: TCP Connection BLOCKED
+
+======================================================================
+[PASS] Strict DB network isolation confirmed!                          
+Non-App tier (mgmt) was BLOCKED from accessing RDS port 3306.       
+======================================================================
+

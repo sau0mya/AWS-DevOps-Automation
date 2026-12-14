@@ -1,0 +1,12 @@
+---
+# Handlers for flask_app role
+
+- name: Reload systemd
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Restart flaskapp
+  ansible.builtin.systemd:
+    name: flaskapp
+    state: restarted
+

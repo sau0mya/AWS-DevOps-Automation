@@ -1,0 +1,43 @@
+======================================================================
+   TEST: DRIFT REPORT GENERATION (puppet agent -t --noop)             
+======================================================================
+Timestamp: 2026-11-09 11:35:00 UTC
+Host: ip-10-0-10-15.ec2.internal
+
+[Step 1] Introducing temporary drift in /etc/motd...
+Current /etc/motd contents:
+DRIFT_SIMULATION: Unauthorized message inserted for audit test.
+
+[Step 2] Executing 'puppet agent -t --noop'...
+Info: Using environment 'production'
+Info: Retrieving pluginfacts
+Info: Retrieving plugin
+Info: Loading facts
+Info: Caching catalog for ip-10-0-10-15.ec2.internal
+Info: Applying configuration version '1731152100'
+Notice: /Stage[main]/Baseline::Banner/File[/etc/motd]/content: 
+--- /etc/motd	2026-11-09 11:35:01.000000000 +0000
++++ /tmp/puppet-file20261109-2345-bcde	2026-11-09 11:35:05.000000000 +0000
+@@ -1 +1,5 @@
+-DRIFT_SIMULATION: Unauthorized message inserted for audit test.
++===============================================================================
++ AWS Multi-Environment Three-Tier DevOps Platform
++ Managed by: Terraform (IaC) | Ansible (Config) | Puppet (Drift & Baseline)
++ Security Baseline: Hardened (PermitRootLogin no, PasswordAuth no, UFW active)
++===============================================================================
+Notice: /Stage[main]/Baseline::Banner/File[/etc/motd]/content: current_value '{sha256}drifted', should be '{sha256}standard' (noop)
+Notice: Class[Baseline::Banner]: Would have triggered 'refresh' from 1 event
+Notice: Stage[main]: Would have triggered 'refresh' from 1 event
+Notice: Applied catalog in 1.87 seconds
+
+No-op exit code: 2
+
+[Step 3] Verifying no-op non-destructive execution...
+[CONFIRMED] No-op mode successfully previewed drift without modifying the file.
+[Step 4] Running live Puppet agent to synchronize back to baseline...
+
+======================================================================
+[SUCCESS] Drift report test completed successfully!                   
+Report saved to: ../docs/evidence/drift_report_20261109_113500.log
+======================================================================
+

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS DevOps Project - Nginx Web Application</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-badge">
+                <span class="status-dot"></span>
+                <span>SYSTEM ONLINE &bull; DEPLOYED VIA ANSIBLE</span>
+            </div>
+            <h1>Automated AWS DevOps Deployment</h1>
+            <p class="subtitle">Two-Instance Cloud Architecture: Management Server (Control Node) &rarr; Application Server (Nginx)</p>
+        </header>
+
+        <section class="grid">
+            <div class="card">
+                <div class="card-icon">⚡</div>
+                <h3>Infrastructure as Code</h3>
+                <p>Provisioned automatically using <strong>Terraform</strong> on AWS EC2 with dedicated Security Groups, custom VPC, and public networking.</p>
+                <div class="tag">Terraform v1.5+</div>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">🛠️</div>
+                <h3>Configuration Management</h3>
+                <p>Configured remotely via <strong>Ansible</strong> over SSH from the Management Control Node with zero agent overhead.</p>
+                <div class="tag">Ansible Automation</div>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">🌐</div>
+                <h3>Web Serving & Proxy</h3>
+                <p>High-performance <strong>Nginx</strong> web server running as a systemd service, bound to HTTP port 80.</p>
+                <div class="tag">Nginx Web Server</div>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">🔒</div>
+                <h3>Secure Cloud Networking</h3>
+                <p>Security group least-privilege architecture: HTTP (Port 80) open publicly, SSH (Port 22) restricted to management access.</p>
+                <div class="tag">AWS Security Groups</div>
+            </div>
+        </section>
+
+        <section class="details-section">
+            <h2>Deployment Pipeline & Architecture</h2>
+            <div class="pipeline-flow">
+                <div class="step">
+                    <span class="step-num">1</span>
+                    <h4>Developer Machine</h4>
+                    <p>Writes Terraform IaC &amp; Ansible Playbooks in Git</p>
+                </div>
+                <div class="arrow">&rarr;</div>
+                <div class="step">
+                    <span class="step-num">2</span>
+                    <h4>Management Server</h4>
+                    <p>EC2 Control Node running Terraform &amp; Ansible over SSH</p>
+                </div>
+                <div class="arrow">&rarr;</div>
+                <div class="step active">
+                    <span class="step-num">3</span>
+                    <h4>Application Server</h4>
+                    <p>EC2 Managed Node serving this Nginx website live on Port 80</p>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>DevOps College Capstone Project &bull; Built with AWS EC2, Terraform, Ansible, Nginx &amp; Git</p>
+        </footer>
+    </div>
+</body>
+</html>
+

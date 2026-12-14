@@ -1,0 +1,33 @@
+# Global Variables across all environments and roles
+---
+ansible_user: ubuntu
+ansible_python_interpreter: /usr/bin/python3
+
+# Project identity
+project_name: devops-aws
+app_name: devops-flask-app
+
+# Puppet Server domain and port
+puppet_server_hostname: puppet.internal
+puppet_server_port: 8140
+puppet_agent_runinterval: 300  # 5 minutes in seconds per project specification
+
+# Management Bastion / Jump Host Resolution
+bastion_host: "{{ bastion_ip | default((groups['role_puppet_server'] | default([]) | length > 0) | ternary(hostvars[groups['role_puppet_server'][0]]['public_ip_address'] | default(hostvars[groups['role_puppet_server'][0]]['ansible_host'] | default('')), '')) }}"
+
+# Puppet Server Private IP Resolution
+puppet_server_private_ip: "{{ puppet_server_ip | default((groups['role_puppet_server'] | default([]) | length > 0) | ternary(hostvars[groups['role_puppet_server'][0]]['private_ip_address'] | default(hostvars[groups['role_puppet_server'][0]]['ansible_host'] | default('')), '127.0.0.1')) }}"
+
+# Flask App Defaults
+flask_app_port: 5000
+flask_app_dir: /opt/flask_app
+flask_user: flaskapp
+flask_group: flaskapp
+
+# Database Defaults (Can be overridden via -e or tfvars-generated vars)
+db_host: "{{ rds_endpoint_address | default('127.0.0.1') }}"
+db_port: 3306
+db_name: "{{ rds_db_name | default('appdb') }}"
+db_user: "{{ rds_db_user | default('appuser') }}"
+db_password: "{{ rds_db_password | default('ChangeMeSecurePassword123!') }}"
+

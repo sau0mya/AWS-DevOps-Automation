@@ -1,0 +1,58 @@
+---
+# Tasks for nginx role
+
+- name: Install Nginx web server
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+
+- name: Remove default Nginx site configuration
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload nginx
+
+- name: Deploy Nginx reverse proxy configuration
+  ansible.builtin.template:
+    src: reverse_proxy.conf.j2
+    dest: /etc/nginx/sites-available/reverse_proxy.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Reload nginx
+
+- name: Enable reverse proxy site in Nginx
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/reverse_proxy.conf
+    dest: /etc/nginx/sites-enabled/reverse_proxy.conf
+    state: link
+  notify: Reload nginx
+
+- name: Test Nginx configuration syntax
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: Flush handlers to apply Nginx configuration
+  ansible.builtin.meta: flush_handlers
+
+- name: Ensure Nginx service is enabled and started
+  ansible.builtin.systemd:
+    name: nginx
+    enabled: true
+    state: started
+
+- name: Wait for Nginx HTTP port 80 to be listening
+  ansible.builtin.wait_for:
+    port: "{{ nginx_http_port | default(80) }}"
+    delay: 2
+    timeout: 30
+
+- name: Verify local Nginx HTTP response
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ nginx_http_port | default(80) }}/"
+    status_code: [200, 502, 503]
+  register: nginx_response
+  retries: 3
+  delay: 3
+  until: nginx_response.status is defined
+

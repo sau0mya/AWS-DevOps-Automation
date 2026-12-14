@@ -1,0 +1,52 @@
+---
+# Common role applied to all EC2 instances
+
+- name: Wait for cloud-init and system locks to finish
+  ansible.builtin.raw: |
+    while fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1 || fuser /var/lib/apt/lists/lock >/dev/null 2>&1; do
+      sleep 2
+    done
+  changed_when: false
+
+- name: Set system timezone to UTC
+  community.general.timezone:
+    name: UTC
+  ignore_errors: true
+
+- name: Update apt package cache
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Install baseline system packages
+  ansible.builtin.apt:
+    name:
+      - curl
+      - wget
+      - git
+      - htop
+      - unzip
+      - software-properties-common
+      - ca-certificates
+      - gnupg
+      - ufw
+      - python3-pip
+      - python3-venv
+      - net-tools
+    state: present
+
+- name: Map puppet server hostname in /etc/hosts
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    line: "{{ puppet_server_private_ip }} {{ puppet_server_hostname }} puppet"
+    regexp: ".*{{ puppet_server_hostname }}.*"
+    state: present
+  when: puppet_server_private_ip is defined and puppet_server_private_ip != '127.0.0.1'
+
+- name: Ensure /etc/environment contains common PATH
+  ansible.builtin.lineinfile:
+    path: /etc/environment
+    line: 'PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/puppetlabs/bin"'
+    regexp: '^PATH='
+    state: present
+

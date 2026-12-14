@@ -1,0 +1,9 @@
+# Example Terraform Variables for 2-Instance Architecture
+aws_region     = "us-east-1"
+instance_type  = "t3.micro" # or t2.micro
+project_name   = "devops-project"
+admin_cidr     = "0.0.0.0/0"
+
+# Replace with your actual SSH public key (e.g. from ~/.ssh/devops_key.pub)
+ssh_public_key = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC... user@machine"
+

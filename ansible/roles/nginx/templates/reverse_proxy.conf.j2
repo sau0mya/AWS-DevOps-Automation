@@ -1,0 +1,48 @@
+# Upstream definition for Flask application tier
+upstream flask_backend {
+{% if groups['role_flask_app'] is defined and groups['role_flask_app'] | length > 0 %}
+{% for host in groups['role_flask_app'] %}
+    server {{ hostvars[host]['private_ip_address'] | default(hostvars[host]['ansible_host']) }}:{{ flask_app_port | default(5000) }} max_fails=3 fail_timeout=10s;
+{% endfor %}
+{% else %}
+    server 127.0.0.1:5000 backup;
+{% endif %}
+    keepalive 32;
+}
+
+server {
+    listen {{ nginx_http_port | default(80) }};
+    server_name _;
+
+    # Security headers
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-XSS-Protection "1; mode=block" always;
+
+    # Client body limit
+    client_max_body_size 10M;
+
+    # Reverse proxy to Flask backend
+    location / {
+        proxy_pass http://flask_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 60s;
+        proxy_send_timeout 60s;
+        proxy_next_upstream error timeout invalid_header http_500 http_502 http_503;
+    }
+
+    # Health check endpoint for ALB target group
+    location /health {
+        proxy_pass http://flask_backend/health;
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 5s;
+        access_log off;
+    }
+}
+

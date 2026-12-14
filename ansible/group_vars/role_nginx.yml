@@ -1,0 +1,5 @@
+# Variables for Nginx Web Tier
+---
+ansible_ssh_common_args: "{{ ('-o StrictHostKeyChecking=no -o ProxyJump=ubuntu@' + bastion_host) if (bastion_host | default('') != '') else '-o StrictHostKeyChecking=no' }}"
+nginx_http_port: 80
+

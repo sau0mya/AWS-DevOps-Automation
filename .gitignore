@@ -1,0 +1,65 @@
+# Compiled and local Terraform files
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+!*.tfvars.example
+
+# Override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# CLI configuration files
+.terraformrc
+terraform.rc
+
+# SSH keys and certificates
+*.pem
+*.key
+*.pub
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
+
+# Ansible secrets and cache
+ansible/.ansible/
+ansible/inventory/.aws_ec2.yml.cache
+*.retry
+
+# Python and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+.env
+
+# OS and Editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Legacy project
+archive_legacy/
+
+# Local Ansible inventory
+ansible/inventory.ini
+ansible/inventory/local.ini
+
+# Unused Puppet roles
+ansible/roles/puppet_agent/
+ansible/roles/puppet_server/
+
+# Local AWS configuration
+.aws/
+

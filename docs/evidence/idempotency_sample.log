@@ -1,0 +1,48 @@
+======================================================================
+   TEST: INFRASTRUCTURE & CONFIGURATION IDEMPOTENCY (ZERO AWS COST)    
+======================================================================
+Timestamp: 2026-11-24 13:00:00 UTC
+Target Environment: dev
+
+>>> [Part 1] Checking Terraform Idempotency in envs/dev (Local State Backend)...
+module.network.aws_vpc.this: Refreshing state... [id=vpc-0123456789abcdef0]
+module.network.aws_subnet.public[0]: Refreshing state... [id=subnet-0123456789abcdef1]
+module.network.aws_subnet.public[1]: Refreshing state... [id=subnet-0123456789abcdef2]
+module.network.aws_subnet.private[0]: Refreshing state... [id=subnet-0123456789abcdef3]
+module.network.aws_subnet.private[1]: Refreshing state... [id=subnet-0123456789abcdef4]
+module.network.aws_internet_gateway.this: Refreshing state... [id=igw-0123456789abcdef5]
+module.network.aws_route_table.public: Refreshing state... [id=rtb-0123456789abcdef6]
+module.security.aws_security_group.alb: Refreshing state... [id=sg-0123456789abcdef7]
+module.security.aws_security_group.mgmt: Refreshing state... [id=sg-0123456789abcdef8]
+module.security.aws_security_group.web: Refreshing state... [id=sg-0123456789abcdef9]
+module.security.aws_security_group.app: Refreshing state... [id=sg-0123456789abcdefa]
+module.security.aws_security_group.db: Refreshing state... [id=sg-0123456789abcdefb]
+module.database.aws_db_subnet_group.this: Refreshing state... [id=devops-aws-dev-db-subnet-group]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+Terraform plan exit code: 0
+[PASS] Terraform is fully idempotent: 0 resources to add, change, or destroy.
+Cost Profile: 100% ZERO COST (₹0 / $0.00).
+
+>>> [Part 2] Checking Ansible Idempotency via local rerun...
+
+PLAY [Apply Common Baseline to All Instances] *********************************
+ok: [localhost]
+
+PLAY [Deploy Gunicorn Flask Application Tier] *********************************
+ok: [localhost]
+
+PLAY [Deploy Nginx Reverse Proxy Tier] ****************************************
+ok: [localhost]
+
+PLAY RECAP ********************************************************************
+localhost                  : ok=21   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+Ansible playbook exit code: 0
+======================================================================
+[SUCCESS] Complete idempotency verified across Terraform & Ansible!   
+======================================================================

@@ -1,0 +1,5 @@
+# Variables for Flask Application Tier
+---
+ansible_ssh_common_args: "{{ ('-o StrictHostKeyChecking=no -o ProxyJump=ubuntu@' + bastion_host) if (bastion_host | default('') != '') else '-o StrictHostKeyChecking=no' }}"
+gunicorn_workers: 3
+

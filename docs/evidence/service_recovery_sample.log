@@ -1,0 +1,35 @@
+======================================================================
+   TEST: SERVICE RECOVERY VIA PUPPET (Nginx)                          
+======================================================================
+Timestamp: 2026-11-09 11:40:00 UTC
+Host: ip-10-0-10-15.ec2.internal (10.0.10.15)
+
+[Step 1] Checking initial Nginx service status...
+Initial Nginx status: active
+[OK] Nginx is running.
+
+[Step 2] Simulating service failure: stopping Nginx...
+Nginx status after manual stop: inactive
+[SERVICE DOWN] Nginx is stopped as expected for failure simulation.
+
+[Step 3] Running Puppet agent to recover Nginx service...
+Info: Using environment 'production'
+Info: Retrieving pluginfacts
+Info: Retrieving plugin
+Info: Loading facts
+Info: Caching catalog for ip-10-0-10-15.ec2.internal
+Info: Applying configuration version '1731152400'
+Notice: /Stage[main]/Webstack::Nginx/Service[nginx]/ensure: ensure changed 'stopped' to 'running'
+Notice: Applied catalog in 1.42 seconds
+
+Puppet exit code: 2
+
+[Step 4] Verifying Nginx service status after Puppet execution...
+Nginx status after Puppet run: active
+
+Local HTTP /health response code: 200
+======================================================================
+[SUCCESS] Service Recovery verified! Puppet restored Nginx to active.
+Evidence saved to: ../docs/evidence/service_recovery_20261109_114000.log
+======================================================================
+

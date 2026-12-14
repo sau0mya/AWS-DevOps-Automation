@@ -1,0 +1,34 @@
+# AWS EC2 Dynamic Inventory Configuration
+---
+plugin: amazon.aws.aws_ec2
+regions:
+  - us-east-1
+
+filters:
+  tag:Project: devops-aws
+  instance-state-name: running
+
+# Hostname preferences
+hostnames:
+  - ip-address
+  - private-ip-address
+
+# Compose custom host variables
+compose:
+  ansible_host: public_ip_address if (tags.Role == 'puppet_server' and public_ip_address is defined and public_ip_address) else private_ip_address
+  ec2_role: tags.Role | default('unknown')
+  ec2_env: tags.Environment | default('dev')
+  ec2_tier: tags.Tier | default('internal')
+
+# Automatic groups based on EC2 tags
+keyed_groups:
+  # role_puppet_server, role_nginx, role_flask_app
+  - prefix: role
+    key: tags.Role
+  # env_dev, env_prod
+  - prefix: env
+    key: tags.Environment
+  # tier_management, tier_web, tier_app
+  - prefix: tier
+    key: tags.Tier
+
